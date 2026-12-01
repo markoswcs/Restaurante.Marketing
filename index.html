@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>restaurante.marketing — Seu restaurante pode vender muito mais</title>
+<meta name="description" content="Marketing e anúncios para restaurantes, hamburguerias e delivery. Responda em 1 minuto e fale com a nossa equipe.">
+<meta name="theme-color" content="#0e0e0e">
+<meta property="og:title" content="restaurante.marketing">
+<meta property="og:description" content="Seu restaurante pode vender muito mais. Marketing para restaurantes e delivery.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e0e; --card:rgba(255,255,255,.035); --line:rgba(255,255,255,.09);
+  --text:#f6f6f6; --muted:#9a9a9a;
+  --o:#ff6a13; --grad:linear-gradient(120deg,#ffb02e 0%,#ff6a13 45%,#ef3d1a 100%);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden;line-height:1.45}
+button{font-family:inherit;color:inherit}
+.o{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dot{color:var(--o)}
+
+/* ===== background effects ===== */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.42;will-change:transform}
+.b1{width:520px;height:520px;background:#ff6a13;top:-180px;right:-140px;animation:float1 18s var(--ease) infinite alternate}
+.b2{width:420px;height:420px;background:#ef3d1a;bottom:-200px;left:-160px;opacity:.28;animation:float2 22s var(--ease) infinite alternate}
+.b3{width:260px;height:260px;background:#ffb02e;top:45%;left:55%;opacity:.12;animation:float1 26s var(--ease) infinite alternate-reverse}
+@keyframes float1{to{transform:translate(-120px,140px) scale(1.15)}}
+@keyframes float2{to{transform:translate(160px,-120px) scale(1.1)}}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;opacity:.35;mask-image:radial-gradient(ellipse at center,#000 10%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at center,#000 10%,transparent 70%)}
+.grain{position:absolute;inset:-50%;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.spot{position:fixed;z-index:0;width:520px;height:520px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,106,19,.13),transparent 60%);transform:translate(-50%,-50%);left:50%;top:50%;transition:opacity .3s}
+
+/* ===== top bar ===== */
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,44px)}
+.logo{height:30px;display:block;cursor:pointer}
+.count{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--muted);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s}
+.count.show{opacity:1}
+.prog{position:fixed;top:0;left:0;height:3px;z-index:11;background:var(--grad);width:0;transition:width .7s var(--ease);box-shadow:0 0 14px rgba(255,106,19,.7)}
+
+/* ===== stage / screens ===== */
+.stage{position:relative;z-index:1;height:100vh;height:100dvh;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:96px clamp(20px,5vw,48px) 110px;overflow-y:auto;opacity:0;pointer-events:none;transform:translateY(40px);transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.screen.on{opacity:1;pointer-events:auto;transform:none}
+.screen.out{opacity:0;transform:translateY(-40px)}
+.screen.back-in{transform:translateY(-40px)}
+.inner{width:100%;max-width:760px;margin:auto}
+.inner.wide{max-width:980px}
+
+/* stagger children */
+.screen [data-a]{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s var(--ease)}
+.screen.on [data-a]{opacity:1;transform:none;filter:none}
+
+.tag{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#ffb27a;border:1px solid rgba(255,106,19,.35);background:rgba(255,106,19,.07);padding:8px 14px;border-radius:999px}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--o);box-shadow:0 0 0 0 rgba(255,106,19,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,106,19,0)}100%{box-shadow:0 0 0 0 rgba(255,106,19,0)}}
+
+h1{font-size:clamp(44px,8.4vw,104px);line-height:.98;font-weight:900;letter-spacing:-.045em;margin:24px 0 22px}
+h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+h1 .w>span{display:inline-block;transform:translateY(110%);transition:transform 1s var(--ease)}
+.screen.on h1 .w>span{transform:none}
+h2{font-size:clamp(30px,5.2vw,54px);line-height:1.04;font-weight:900;letter-spacing:-.035em;margin:18px 0 12px}
+.lead{font-size:clamp(16px,2.1vw,20px);color:var(--muted);max-width:560px}
+.qnum{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--o)}
+.qnum svg{width:14px;height:14px}
+.hint{color:var(--muted);font-size:15px;margin-bottom:28px}
+
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;background:var(--grad);color:#fff;font-weight:800;font-size:16px;border:0;border-radius:999px;padding:18px 30px;cursor:pointer;overflow:hidden;box-shadow:0 18px 40px -14px rgba(255,106,19,.75);transition:transform .25s var(--ease),box-shadow .25s;text-decoration:none}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+.btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 22px 50px -14px rgba(255,106,19,.9)}
+.btn svg{width:18px;height:18px;transition:transform .25s}
+.btn:hover svg{transform:translateX(4px)}
+.btn.wa{background:#22c35e;box-shadow:0 18px 40px -14px rgba(34,195,94,.7)}
+.kbd{font-size:12px;color:var(--muted);margin-left:14px}
+.kbd b{border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-weight:600;color:#ccc}
+.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:34px}
+
+/* intro pills + marquee */
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.pill{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;backdrop-filter:blur(8px)}
+.pill svg{width:18px;height:18px;color:var(--o)}
+.marquee{position:fixed;left:0;right:0;bottom:22px;z-index:2;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);transition:opacity .5s,transform .5s}
+.marquee.hide{opacity:0;transform:translateY(20px);pointer-events:none}
+.track{display:flex;gap:38px;width:max-content;animation:mq 34s linear infinite;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5f5f5f;white-space:nowrap}
+.track span::after{content:"✦";color:var(--o);margin-left:38px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* options */
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opt{position:relative;display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);padding:17px 18px;border-radius:16px;cursor:pointer;font-size:16px;font-weight:600;backdrop-filter:blur(10px);overflow:hidden;transition:border-color .25s,background .25s,transform .25s var(--ease)}
+.opt::before{content:"";position:absolute;inset:0;background:var(--grad);opacity:0;transition:opacity .3s}
+.opt:hover{border-color:rgba(255,106,19,.6);transform:translateX(4px)}
+.opt>*{position:relative}
+.opt .k{flex:none;width:28px;height:28px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted);transition:all .25s}
+.opt.sel{border-color:transparent;transform:scale(.98)}
+.opt.sel::before{opacity:1}
+.opt.sel .k{background:#fff;color:var(--o);border-color:#fff}
+.opt.sel.blink{animation:blink .35s 2}
+@keyframes blink{50%{opacity:.6}}
+.opts .opt{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .6s var(--ease),border-color .25s,background .25s}
+.screen.on .opts .opt{opacity:1;transform:none}
+.screen.on .opts .opt:hover{transform:translateX(4px)}
+
+/* fields */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:22px 26px}
+.f{position:relative}
+.f label{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.f input{width:100%;background:transparent;border:0;border-bottom:2px solid var(--line);color:var(--text);padding:8px 0 12px;font:600 clamp(18px,2.4vw,24px) Inter,sans-serif;outline:none;border-radius:0}
+.f input::placeholder{color:#444}
+.f .ln{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--grad);transition:width .5s var(--ease)}
+.f input:focus~.ln{width:100%}
+.err{color:#ff8a6b;font-size:14px;font-weight:600;min-height:20px;margin-top:16px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* info cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.cards.four{grid-template-columns:repeat(4,1fr)}
+.card{padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);transition:transform .35s var(--ease),border-color .3s}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,106,19,.5)}
+.card .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(255,106,19,.12);color:var(--o);margin-bottom:16px}
+.card .ic svg{width:22px;height:22px}
+.card .n{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1;margin-bottom:12px}
+.card h3{font-size:17px;font-weight:800;margin-bottom:6px;letter-spacing:-.01em}
+.card p{font-size:14px;color:var(--muted)}
+
+/* done */
+.check{width:84px;height:84px;border-radius:50%;background:var(--grad);display:grid;place-items:center;margin-bottom:24px;box-shadow:0 0 0 0 rgba(255,106,19,.5);animation:pulse 2s infinite}
+.check svg{width:40px;height:40px;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .8s .3s var(--ease)}
+.screen.on .check svg{stroke-dashoffset:0}
+.summary{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;padding:20px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.summary div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}
+.summary span{color:var(--muted)}
+.summary b{text-align:right;font-weight:600}
+
+/* bottom nav */
+.nav{position:fixed;right:clamp(18px,4vw,44px);bottom:22px;z-index:12;display:flex;gap:6px;opacity:0;transform:translateY(20px);transition:all .5s var(--ease)}
+.nav.show{opacity:1;transform:none}
+.nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(20,20,20,.7);backdrop-filter:blur(10px);cursor:pointer;display:grid;place-items:center;transition:border-color .2s}
+.nav button:hover{border-color:var(--o)}
+.nav svg{width:18px;height:18px}
+
+@media (max-width:720px){
+  .opts,.fields,.summary{grid-template-columns:1fr}
+  .cards,.cards.four{grid-template-columns:1fr;gap:8px;margin-top:22px}
+  .card{padding:14px 16px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+  .card .ic{margin:0;grid-row:span 2}
+  .card .n{font-size:26px;margin:0;width:40px;grid-row:span 2}
+  .card h3{font-size:15px;margin-bottom:2px}
+  .card p{font-size:13px}
+  .nav{top:16px;bottom:auto;right:84px}
+  .nav button{width:34px;height:34px;border-radius:10px}
+  .nav svg{width:15px;height:15px}
+  .count{font-size:11px}
+  h2{margin-top:12px}
+  .kbd{display:none}
+  .logo{height:24px}
+  .screen{padding:84px 20px 100px;align-items:flex-start}
+  .inner{margin:auto 0}
+  .btn{width:100%;justify-content:center}
+  .spot{display:none}
+  .opt{padding:15px 16px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div><div class="grain"></div></div>
+<div class="spot" id="spot"></div>
+<div class="prog" id="prog"></div>
+
+<div class="top">
+  <img src="logo.png" alt="restaurante.marketing" class="logo" id="logo">
+  <div class="count" id="count"></div>
+</div>
+
+<main class="stage" id="stage"></main>
+
+<div class="marquee" id="marquee"><div class="track" id="track"></div></div>
+
+<div class="nav" id="nav">
+  <button type="button" id="prev" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></button>
+  <button type="button" id="nxt" aria-label="Avançar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const WHATSAPP = "556195122423"; // +55 61 9512-2423
+const INSTAGRAM = "@restaurante.marketing";
+
+const I = {
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  q:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 016 0"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  ig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg>'
+};
+
+/* Telas: intro, info (conteúdo sobre o marketing), q (pergunta), fields, done */
+const screens = [
+  { type:"intro" },
+  { type:"q", id:"tipo", title:"Qual é o seu tipo de negócio?", hint:"Escolha a opção que mais combina com você.",
+    options:["Hamburgueria","Pizzaria","Restaurante","Delivery / Dark kitchen","Japonês / Sushi","Açaí, doces ou lanches"] },
+  { type:"info", kicker:"Por que anunciar?", title:'Quem tem fome <span class="o">procura no celular</span><span class="dot">.</span>',
+    text:"Com anúncios certos, seu restaurante aparece para quem está perto, com fome e pronto para pedir.",
+    cards:[
+      {ic:"pin", h:"Alcance local", p:"Segmentação por bairro e raio de entrega."},
+      {ic:"bag", h:"Mais pedidos", p:"No delivery, no app e no salão."},
+      {ic:"ig",  h:"Marca forte", p:"Um Instagram que dá fome só de olhar."}
+    ]},
+  { type:"q", id:"momento", title:"Em que momento está o seu negócio?", hint:"Isso define a estratégia ideal.",
+    options:["Vou abrir em breve","Aberto há menos de 1 ano","Aberto de 1 a 3 anos","Aberto há mais de 3 anos"] },
+  { type:"q", id:"faturamento", title:"Qual o faturamento médio mensal?", hint:"Fica só entre nós — serve para indicar o plano certo.",
+    options:["Até R$ 20 mil","R$ 20 mil a R$ 50 mil","R$ 50 mil a R$ 100 mil","Acima de R$ 100 mil"] },
+  { type:"q", id:"anuncios", title:"Você já investe em anúncios hoje?",
+    options:["Não, nunca investi","Já impulsionei alguns posts","Sim, faço por conta própria","Sim, com agência ou freelancer"] },
+  { type:"info", kicker:"Como funciona", title:'Do primeiro contato aos <span class="o">primeiros pedidos</span><span class="dot">.</span>',
+    text:"Um processo simples, feito só para restaurantes e delivery.", four:true,
+    cards:[
+      {n:"01", h:"Diagnóstico", p:"Entendemos seu cardápio, região e público."},
+      {n:"02", h:"Estratégia", p:"Plano de anúncios e conteúdo sob medida."},
+      {n:"03", h:"Campanhas", p:"Criativos que dão fome, rodando no público certo."},
+      {n:"04", h:"Otimização", p:"Relatórios claros e ajustes toda semana."}
+    ]},
+  { type:"q", id:"verba", title:"Quanto pode investir por mês em marketing?", hint:"Somando gestão e verba de anúncios.",
+    options:["Até R$ 1.000","R$ 1.000 a R$ 2.500","R$ 2.500 a R$ 5.000","Acima de R$ 5.000"] },
+  { type:"q", id:"objetivo", title:"Qual é o seu principal objetivo agora?",
+    options:["Mais pedidos no delivery","Mais clientes no salão","Fortalecer a marca no Instagram","Lançar restaurante / nova unidade"] },
+  { type:"fields", title:'Quase lá! <span class="o">Quem é você?</span>', hint:"Para a nossa equipe já te chamar preparada." },
+  { type:"q", id:"contato", title:"Como prefere seguir?", hint:"Você vai falar direto com a gente no WhatsApp.", one:true,
+    options:["Quero um orçamento","Quero agendar uma reunião"] },
+  { type:"done" }
+];
+
+const questions = screens.filter(s => s.type === "q" || s.type === "fields");
+const A = {};
+let cur = 0, busy = false;
+const stage = document.getElementById("stage");
+
+/* ================= BUILD ================= */
+function words(html){ // separa palavras para animação de revelação
+  return html.split(/\s(?![^<]*>)/).map((w,i)=>`<span class="w"><span style="transition-delay:${.08+i*.07}s">${w}</span></span>`).join(" ");
+}
+function d(i){ return `style="transition-delay:${(.15+i*.08).toFixed(2)}s"`; }
+
+function build(s, idx){
+  const el = document.createElement("section");
+  el.className = "screen"; el.dataset.i = idx;
+  let h = "";
+  if (s.type === "intro"){
+    h = `<div class="inner wide">
+      <span class="tag" data-a ${d(0)}><i></i>Marketing para restaurantes & delivery</span>
+      <h1>${words('Seu restaurante <span class="o">pode vender</span> muito mais<span class="dot">.</span>')}</h1>
+      <p class="lead" data-a ${d(5)}>Anúncios certos, alcance local e criativos que transformam visualizações em pedidos. Responda em 1 minuto e descubra como.</p>
+      <div class="pills" data-a ${d(6)}>
+        <div class="pill">${I.bag}Mais pedidos online</div>
+        <div class="pill">${I.pin}Alcance local</div>
+        <div class="pill">${I.ig}Presença no Instagram</div>
+      </div>
+      <div class="actions" data-a ${d(7)}>
+        <button class="btn" data-go>Começar agora ${I.arrow}</button>
+        <span class="kbd">ou pressione <b>Enter ↵</b></span>
+      </div>
+    </div>`;
+  } else if (s.type === "info"){
+    h = `<div class="inner wide">
+      <span class="tag" data-a ${d(0)}><i></i>${s.kicker}</span>
+      <h2 data-a ${d(1)}>${s.title}</h2>
+      <p class="lead" data-a ${d(2)}>${s.text}</p>
+      <div class="cards ${s.four?"four":""}">
+        ${s.cards.map((c,k)=>`<div class="card" data-a ${d(3+k)}>${c.n?`<div class="n o">${c.n}</div>`:`<div class="ic">${I[c.ic]}</div>`}<h3>${c.h}</h3><p>${c.p}</p></div>`).join("")}
+      </div>
+      <div class="actions" data-a ${d(3+s.cards.length)}><button class="btn" data-go>Continuar ${I.arrow}</button><span class="kbd">pressione <b>Enter ↵</b></span></div>
+    </div>`;
+  } else if (s.type === "q"){
+    const n = questions.indexOf(s)+1;
+    h = `<div class="inner">
+      <div class="qnum" data-a ${d(0)}>${n} ${I.q}</div>
+      <h2 data-a ${d(1)}>${s.title}</h2>
+      <p class="hint" data-a ${d(2)}>${s.hint||"&nbsp;"}</p>
+      <div class="opts ${s.one?"one":""}">
+        ${s.options.map((o,k)=>`<button type="button" class="opt" data-v="${o}" style="transition-delay:${(.3+k*.06).toFixed(2)}s"><span class="k">${String.fromCharCode(65+k)}</span><span>${o}</span></button>`).join("")}
+      </div>
+      <div class="err"></div>
+    </div>`;
+  } else if (s.type === "fields"){
+    const n = questions.indexOf(s)+1;
+    h = `<div class="inner">
+      <div class="qnum" data-a ${d(0)}>${n} ${I.q}</div>
+      <h2 data-a ${d(1)}>${s.title}</h2>
+      <p class="hint" data-a ${d(2)}>${s.hint}</p>
+      <div class="fields">
+        <div class="f" data-a ${d(3)}><label for="nome">Seu nome</label><input id="nome" autocomplete="name" placeholder="João Silva"><span class="ln"></span></div>
+        <div class="f" data-a ${d(4)}><label for="empresa">Nome do restaurante</label><input id="empresa" placeholder="Burger da Vila"><span class="ln"></span></div>
+        <div class="f" data-a ${d(5)}><label for="cidade">Cidade / Estado</label><input id="cidade" autocomplete="address-level2" placeholder="Brasília - DF"><span class="ln"></span></div>
+        <div class="f" data-a ${d(6)}><label for="insta">Instagram <span style="opacity:.55">(opcional)</span></label><input id="insta" placeholder="@seurestaurante" autocapitalize="off"><span class="ln"></span></div>
+      </div>
+      <div class="err"></div>
+      <div class="actions" data-a ${d(7)}><button class="btn" data-go>Continuar ${I.arrow}</button><span class="kbd">pressione <b>Enter ↵</b></span></div>
+    </div>`;
+  } else if (s.type === "done"){
+    h = `<div class="inner">
+      <div class="check" data-a ${d(0)}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+      <h2 data-a ${d(1)} id="doneTitle">Tudo pronto!</h2>
+      <p class="lead" data-a ${d(2)}>Toque no botão abaixo para enviar suas respostas e falar com a nossa equipe no WhatsApp.</p>
+      <div class="actions" data-a ${d(3)}><a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">${I.wa} Enviar no WhatsApp</a></div>
+      <div class="summary" data-a ${d(4)} id="summary"></div>
+    </div>`;
+  }
+  el.innerHTML = h;
+  stage.appendChild(el);
+
+  el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => next()));
+  el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => pick(s, el, b)));
+}
+screens.forEach(build);
+
+/* ================= LOGIC ================= */
+function pick(s, el, b){
+  if (busy) return;
+  el.querySelectorAll(".opt").forEach(x => x.classList.remove("sel","blink"));
+  b.classList.add("sel","blink");
+  A[s.id] = b.dataset.v;
+  el.querySelector(".err").textContent = "";
+  setTimeout(() => next(), 480);
+}
+
+function validate(){
+  const s = screens[cur], el = stage.children[cur];
+  const fail = msg => { const e = el.querySelector(".err"); e.textContent = msg; const t = el.querySelector(".fields,.opts"); t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); return false; };
+  if (s.type === "q" && !A[s.id]) return fail("Escolha uma opção para continuar.");
+  if (s.type === "fields"){
+    const v = id => document.getElementById(id).value.trim();
+    A.nome = v("nome"); A.empresa = v("empresa"); A.cidade = v("cidade"); A.insta = v("insta");
+    if (!A.nome || !A.empresa || !A.cidade) return fail("Preencha nome, restaurante e cidade.");
+  }
+  return true;
+}
+
+function next(){ if (busy || cur >= screens.length-1) return; if (!validate()) return; go(cur+1); }
+function prev(){ if (busy || cur === 0) return; go(cur-1, true); }
+
+function go(to, back){
+  busy = true;
+  const from = stage.children[cur], target = stage.children[to];
+  if (from){ from.classList.remove("on"); from.style.transform = back ? "translateY(40px)" : "translateY(-40px)"; }
+  target.style.transform = back ? "translateY(-40px)" : "translateY(40px)";
+  if (screens[to].type === "done") fillDone();
+  cur = to;
+  void target.offsetWidth; // força reflow para a transição começar da posição inicial
+  setTimeout(() => { target.style.transform = ""; target.classList.add("on"); target.scrollTop = 0; }, 20);
+  setTimeout(() => { if (from) from.style.transform = ""; busy = false; }, 650);
+  ui();
+  const inp = target.querySelector("input");
+  if (inp && matchMedia("(pointer:fine)").matches) setTimeout(() => inp.focus({preventScroll:true}), 700);
+}
+
+function ui(){
+  const s = screens[cur];
+  const qi = questions.indexOf(s);
+  const answered = s.type === "done" ? questions.length : Math.max(0, questions.findIndex(q => screens.indexOf(q) >= cur));
+  document.getElementById("prog").style.width = (s.type==="intro" ? 0 : (s.type==="done" ? 100 : (answered/questions.length*100))) + "%";
+  const c = document.getElementById("count");
+  c.textContent = qi >= 0 ? `${String(qi+1).padStart(2,"0")} / ${String(questions.length).padStart(2,"0")}` : (s.type==="done" ? "✓" : "");
+  c.classList.toggle("show", s.type !== "intro");
+  document.getElementById("marquee").classList.toggle("hide", s.type !== "intro");
+  document.getElementById("nav").classList.toggle("show", s.type !== "intro");
+}
+
+function wa(text){ return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`; }
+
+function fillDone(){
+  const reuniao = A.contato === "Quero agendar uma reunião";
+  document.getElementById("doneTitle").innerHTML = `Tudo pronto, <span class="o">${esc(A.nome.split(" ")[0])}</span>!`;
+  const rows = [["Restaurante",A.empresa],["Cidade",A.cidade],["Negócio",A.tipo],["Momento",A.momento],["Faturamento",A.faturamento],["Anúncios",A.anuncios],["Investimento",A.verba],["Objetivo",A.objetivo]];
+  document.getElementById("summary").innerHTML = rows.map(r => `<div><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join("");
+  const msg =
+`Olá! Vim pelo Instagram ${INSTAGRAM} e ${reuniao ? "quero *agendar uma reunião*" : "quero *um orçamento*"}. 🍔
+
+*Nome:* ${A.nome}
+*Restaurante:* ${A.empresa}
+*Cidade:* ${A.cidade}${A.insta ? `\n*Instagram:* ${A.insta}` : ""}
+
+*Tipo de negócio:* ${A.tipo}
+*Momento:* ${A.momento}
+*Faturamento mensal:* ${A.faturamento}
+*Já investe em anúncios:* ${A.anuncios}
+*Investimento mensal:* ${A.verba}
+*Objetivo:* ${A.objetivo}`;
+  document.getElementById("waBtn").href = wa(msg);
+}
+function esc(t){ return String(t||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* keyboard */
+document.addEventListener("keydown", e => {
+  const s = screens[cur];
+  if (e.key === "Enter"){ e.preventDefault(); if (s.type === "done") document.getElementById("waBtn").click(); else next(); return; }
+  if (e.target.tagName === "INPUT") return;
+  if (s.type === "q"){
+    const k = e.key.toUpperCase().charCodeAt(0) - 65;
+    const opts = stage.children[cur].querySelectorAll(".opt");
+    if (e.key.length === 1 && k >= 0 && k < opts.length) opts[k].click();
+  }
+  if (e.key === "ArrowUp") prev();
+  if (e.key === "ArrowDown") next();
+});
+document.getElementById("prev").onclick = prev;
+document.getElementById("nxt").onclick = next;
+document.getElementById("logo").onclick = () => cur && go(0, true);
+
+/* marquee */
+const niches = ["Hamburguerias","Pizzarias","Delivery","Restaurantes","Japonês","Churrascarias","Açaí","Dark kitchens","Lanchonetes","Docerias"];
+document.getElementById("track").innerHTML = [...niches,...niches].map(n => `<span>${n}</span>`).join("");
+
+/* cursor glow */
+const spot = document.getElementById("spot");
+let sx = innerWidth/2, sy = innerHeight/2, tx = sx, ty = sy;
+addEventListener("pointermove", e => { tx = e.clientX; ty = e.clientY; });
+(function loop(){ sx += (tx-sx)*.08; sy += (ty-sy)*.08; spot.style.left = sx+"px"; spot.style.top = sy+"px"; requestAnimationFrame(loop); })();
+
+/* start */
+ui();
+setTimeout(() => stage.children[0].classList.add("on"), 80);
+</script>
+</body>
+</html>
