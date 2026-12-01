@@ -9,7 +9,8 @@
 <meta property="og:title" content="restaurante.marketing">
 <meta property="og:description" content="Seu restaurante pode vender muito mais. Marketing para restaurantes e delivery.">
 <meta property="og:image" content="logo.png">
-<link rel="icon" href="logo.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -81,6 +82,13 @@ h2{font-size:clamp(30px,5.2vw,54px);line-height:1.04;font-weight:900;letter-spac
 .btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 22px 50px -14px rgba(255,106,19,.9)}
 .btn svg{width:18px;height:18px;transition:transform .25s}
 .btn:hover svg{transform:translateX(4px)}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line);box-shadow:none;backdrop-filter:blur(10px)}
+.btn.ghost::after{display:none}
+.btn.ghost:hover{border-color:#22c35e;box-shadow:none}
+.btn.ghost .wai{width:18px;height:18px;color:#22c35e}
+.skip{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;border-bottom:1px dashed transparent;transition:color .2s,border-color .2s}
+.skip svg{width:16px;height:16px;color:#22c35e}
+.skip:hover{color:var(--text);border-color:var(--line)}
 .btn.wa{background:#22c35e;box-shadow:0 18px 40px -14px rgba(34,195,94,.7)}
 .kbd{font-size:12px;color:var(--muted);margin-left:14px}
 .kbd b{border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-weight:600;color:#ccc}
@@ -173,6 +181,7 @@ h2{font-size:clamp(30px,5.2vw,54px);line-height:1.04;font-weight:900;letter-spac
   .spot{display:none}
   .opt{padding:15px 16px;font-size:15px}
 }
+@media (max-height:760px){.marquee{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -275,7 +284,7 @@ function build(s, idx){
       </div>
       <div class="actions" data-a ${d(7)}>
         <button class="btn" data-go>Começar agora ${I.arrow}</button>
-        <span class="kbd">ou pressione <b>Enter ↵</b></span>
+        <a class="btn ghost" data-direct href="#" target="_blank" rel="noopener"><span class="wai">${I.wa}</span>Prefiro falar direto no WhatsApp</a>
       </div>
     </div>`;
   } else if (s.type === "info"){
@@ -298,6 +307,7 @@ function build(s, idx){
         ${s.options.map((o,k)=>`<button type="button" class="opt" data-v="${o}" style="transition-delay:${(.3+k*.06).toFixed(2)}s"><span class="k">${String.fromCharCode(65+k)}</span><span>${o}</span></button>`).join("")}
       </div>
       <div class="err"></div>
+      <a class="skip" data-direct href="#" target="_blank" rel="noopener">${I.wa} Prefere pular? Fale direto no WhatsApp</a>
     </div>`;
   } else if (s.type === "fields"){
     const n = questions.indexOf(s)+1;
@@ -313,6 +323,7 @@ function build(s, idx){
       </div>
       <div class="err"></div>
       <div class="actions" data-a ${d(7)}><button class="btn" data-go>Continuar ${I.arrow}</button><span class="kbd">pressione <b>Enter ↵</b></span></div>
+      <a class="skip" data-direct href="#" target="_blank" rel="noopener">${I.wa} Prefere pular? Fale direto no WhatsApp</a>
     </div>`;
   } else if (s.type === "done"){
     h = `<div class="inner">
@@ -327,6 +338,7 @@ function build(s, idx){
   stage.appendChild(el);
 
   el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => next()));
+  el.querySelectorAll("[data-direct]").forEach(a => a.addEventListener("click", () => { a.href = wa(directMsg()); }));
   el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => pick(s, el, b)));
 }
 screens.forEach(build);
@@ -384,6 +396,13 @@ function ui(){
 }
 
 function wa(text){ return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`; }
+
+/* mensagem para quem quer ir direto ao ponto (leva junto o que já foi respondido) */
+function directMsg(){
+  const labels = {tipo:"Tipo de negócio",momento:"Momento",faturamento:"Faturamento mensal",anuncios:"Já investe em anúncios",verba:"Investimento mensal",objetivo:"Objetivo"};
+  const got = Object.keys(labels).filter(k => A[k]).map(k => `*${labels[k]}:* ${A[k]}`);
+  return `Olá! Vim pelo Instagram ${INSTAGRAM} e quero saber como o marketing pode ajudar o meu restaurante a vender mais.` + (got.length ? "\n\n" + got.join("\n") : "");
+}
 
 function fillDone(){
   const reuniao = A.contato === "Quero agendar uma reunião";
